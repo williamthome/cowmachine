@@ -145,7 +145,7 @@ stop_request(Class, Reason, Stack, State, Req, Env, Context) ->
             ErrorReason = error_reason(Class, Reason, Stack),
             handle_stop_request(Code, ErrorReason, Req, Env, State, Context);
         false ->
-            {stop, cowboy_req:reply(Code, Req)}
+            {stop, cowmachine_server:reply(Code, Req)}
     end.
 
 %% @doc Classify a failure as a response code, a log level (`undefined' for
@@ -248,7 +248,7 @@ handle_stop_request(ResponseCode, Reason, Req, Env, State, Context) ->
                    reason => CReason,
                    stack => CStack
                  }, Req),
-            {stop, cowboy_req:reply(FallbackCode, Req)}
+            {stop, cowmachine_server:reply(FallbackCode, Req)}
     end.
 
 fallback_code(throw, {stop_request, Code}, _Default) when is_integer(Code) -> Code;
