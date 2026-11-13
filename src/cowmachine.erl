@@ -41,7 +41,7 @@
 %% @doc Cowboy middleware, route the new request. Continue with the cowmachine,
 %%      requests a redirect or return a 400 on an unknown host.
 -spec execute(Req, Env) -> Result
-    when Req :: cowboy_req:req(),
+    when Req :: cowmachine_cowreq:req(),
          Env :: cowboy_middleware:env(),
 		 Result :: {ok, Req, Env} | {stop, Req}.
 execute(Req, #{ cowmachine_controller := _Controller } = Env) ->
@@ -56,7 +56,7 @@ execute(Req, #{ cowmachine_controller := _Controller } = Env) ->
 -spec request(Context, Options) -> Result
     when Context :: cowmachine_req:context(),
          Options :: map(),
-		 Req :: cowboy_req:req(),
+		 Req :: cowmachine_cowreq:req(),
          Env :: cowboy_middleware:env(),
 		 Result :: {ok, Req, Env} | {stop, Req}.
 request(Context, Options) ->
@@ -72,7 +72,7 @@ request(Context, Options) ->
 
 -spec request_1(Controller, Req, Env, Options, Context) -> Result when
 	Controller :: atom(),
-    Req :: cowboy_req:req(),
+    Req :: cowmachine_cowreq:req(),
     Env :: cowboy_middleware:env(),
 	Options :: map(),
 	Context :: cowmachine_req:context(),
@@ -101,7 +101,7 @@ request_1(Controller, Req, Env, Options, Context) ->
 %% @doc Run the request through the decision core and send the response.
 -spec handle(State, Req, Env, Options, Context) -> Result when
     State :: cmstate(),
-    Req :: cowboy_req:req(),
+    Req :: cowmachine_cowreq:req(),
     Env :: cowboy_middleware:env(),
     Options :: map(),
     Context :: cowmachine_req:context(),
@@ -133,7 +133,7 @@ handle(State, Req, Env, Options, Context) ->
     Reason :: term(),
     Stack :: list(),
     State :: cmstate(),
-    Req :: cowboy_req:req(),
+    Req :: cowmachine_cowreq:req(),
     Env :: cowboy_middleware:env(),
     Context :: cowmachine_req:context(),
     Result :: {ok, Req, Env} | {stop, Req}.
@@ -145,7 +145,7 @@ stop_request(Class, Reason, Stack, State, Req, Env, Context) ->
             ErrorReason = error_reason(Class, Reason, Stack),
             handle_stop_request(Code, ErrorReason, Req, Env, State, Context);
         false ->
-            {stop, cowmachine_server:reply(Code, Req)}
+            {stop, cowmachine_cowreq:reply(Code, Req)}
     end.
 
 %% @doc Classify a failure as a response code, a log level (`undefined' for
@@ -212,7 +212,7 @@ log_failure(Level, Code, Text, Class, Reason, Stack, Req) ->
 -spec handle_stop_request(ResponseCode, Reason, Req, Env, State, Context) -> Result when
 	ResponseCode :: integer(),
 	Reason :: any(),
-	Req :: cowboy_req:req(),
+	Req :: cowmachine_cowreq:req(),
     Env :: cowboy_middleware:env(),
 	State :: cmstate(),
 	Context :: cowmachine_req:context(),
@@ -248,7 +248,7 @@ handle_stop_request(ResponseCode, Reason, Req, Env, State, Context) ->
                    reason => CReason,
                    stack => CStack
                  }, Req),
-            {stop, cowmachine_server:reply(FallbackCode, Req)}
+            {stop, cowmachine_cowreq:reply(FallbackCode, Req)}
     end.
 
 fallback_code(throw, {stop_request, Code}, _Default) when is_integer(Code) -> Code;
