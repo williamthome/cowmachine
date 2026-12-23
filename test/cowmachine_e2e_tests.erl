@@ -382,7 +382,7 @@ throw_client_error_test() ->
     ?assertMatch(
         {ok, {{"HTTP/1.1", 400, _}, _, _}},
         httpc:request(url(Port))),
-    cowboy:stop_listener(e2e_throw_client_error).
+    cowmachine_server:stop_listener(e2e_throw_client_error).
 
 %% The controller throws something unexpected  →  500
 throw_unexpected_test() ->
@@ -392,7 +392,7 @@ throw_unexpected_test() ->
     ?assertMatch(
         {ok, {{"HTTP/1.1", 500, _}, _, _}},
         httpc:request(url(Port))),
-    cowboy:stop_listener(e2e_throw_unexpected).
+    cowmachine_server:stop_listener(e2e_throw_unexpected).
 
 %% Cowboy exits with timeout if a request body is not received in time  →  408
 exit_timeout_test() ->
@@ -402,7 +402,7 @@ exit_timeout_test() ->
     ?assertMatch(
         {ok, {{"HTTP/1.1", 408, _}, _, _}},
         httpc:request(url(Port))),
-    cowboy:stop_listener(e2e_exit_timeout).
+    cowmachine_server:stop_listener(e2e_exit_timeout).
 
 %% Malformed Cookie header. Cowboy exits with {request_error, {header, _}, _}
 %% in cowmachine_req:init_env/2, before the controller is called  →  400
@@ -413,7 +413,7 @@ malformed_cookie_test() ->
     ?assertMatch(
         {ok, {{"HTTP/1.1", 400, _}, _, _}},
         httpc:request(get, {url(Port), [{"cookie", "=x"}]}, [], [])),
-    cowboy:stop_listener(e2e_malformed_cookie).
+    cowmachine_server:stop_listener(e2e_malformed_cookie).
 
 %%
 %% Controller implementation
